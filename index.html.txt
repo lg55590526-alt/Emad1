@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تسجيل الدخول - EmadLogin</title>
+  <style>
+    body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background: #f4f4f9; margin: 0; }
+    .box { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 320px; text-align: center; }
+    input { width: 90%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+    button { width: 90%; padding: 10px; margin: 5px 0; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 15px; }
+    .btn-login { background: #1a73e8; color: white; }
+    .btn-reg { background: #34a853; color: white; }
+    #status { margin-top: 12px; font-size: 14px; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <div class="box" id="authBox">
+    <h2>تسجيل الدخول</h2>
+    <input type="email" id="email" placeholder="البريد الإلكتروني" required>
+    <input type="password" id="password" placeholder="كلمة المرور (6 أحرف فأكثر)" required>
+    
+    <button class="btn-login" onclick="login()">تسجيل الدخول</button>
+    <button class="btn-reg" onclick="register()">إنشاء حساب جديد</button>
+    <p id="status"></p>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBB5LWtMHZKTLB0x9OqTnLLVvJwVUVix5U",
+      authDomain: "emadlogin-cc894.firebaseapp.com",
+      projectId: "emadlogin-cc894",
+      storageBucket: "emadlogin-cc894.firebasestorage.app",
+      messagingSenderId: "814389114561",
+      appId: "1:814389114561:web:9994c0ee0f1ef2fd4f8640",
+      measurementId: "G-TKZK632ZF7"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const status = document.getElementById("status");
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        window.location.href = "./home.html";
+      }
+    });
+
+    window.register = function() {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      status.style.color = "#333";
+      status.innerText = "جاري إنشاء الحساب...";
+
+      createUserWithEmailAndPassword(auth, email, password)
+        .then(() => {
+          status.style.color = "green";
+          status.innerText = "تم إنشاء الحساب بنجاح! جاري الدخول...";
+          window.location.href = "./home.html";
+        })
+        .catch(() => {
+          status.style.color = "red";
+          status.innerText = "خطأ: تأكد من صحة البريد وأن كلمة المرور 6 أحرف على الأقل";
+        });
+    };
+
+    window.login = function() {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      status.style.color = "#333";
+      status.innerText = "جاري التحقق...";
+
+      signInWithEmailAndPassword(auth, email, password)
+        .then(() => {
+          status.style.color = "green";
+          status.innerText = "تم تسجيل الدخول بنجاح! جاري الدخول...";
+          window.location.href = "./home.html";
+        })
+        .catch(() => {
+          status.style.color = "red";
+          status.innerText = "خطأ: البريد الإلكتروني أو كلمة المرور غير صحيحة";
+        });
+    };
+  </script>
+</body>
+</html>
